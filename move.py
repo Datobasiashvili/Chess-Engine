@@ -7,8 +7,6 @@ class Move():
         self.to_sq = to_sq
         self.promotion = promotion
         
-    
-        
     def __str__(self):
         from_sq_name = square_name(self.from_sq)
         to_sq_name = square_name(self.to_sq)
