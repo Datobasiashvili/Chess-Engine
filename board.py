@@ -12,16 +12,11 @@ def starting_board() -> list[int]:
     
     return BOARD
 
-def print_board(board):
+def print_board(board: list[int]):
     for rank in range(7, -1, -1):
         for file in range(8):
             piece = board[rank * 8 + file]
-            if piece > 0:
-                symbol = SYMBOLS[piece]
-            elif piece == 0:
-                symbol = "."
-            else:
-                symbol = SYMBOLS[abs(piece)].lower()
+            symbol = SYMBOLS[piece]
             print(symbol, end=" ")
         print()
         

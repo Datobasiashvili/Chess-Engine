@@ -1,6 +1,15 @@
 from move import Move
-from constants import KNIGHT, KNIGHT_MOVES, KING, KING_MOVES, BISHOP, ROOK, QUEEN
 from board import square_name
+from constants import (
+    KNIGHT,
+    KNIGHT_MOVES,
+    KING,
+    KING_MOVES,
+    BISHOP,
+    ROOK,
+    QUEEN,
+    PAWN
+)
 
 
 def generate_knight_moves(board: list[int], pos: int) -> list[Move]:
@@ -38,12 +47,17 @@ def generate_queen_moves(board: list[int], pos: int) -> list[Move]:
     return generate_sliding_moves(board, pos) + generate_diagonal_moves(board, pos)
 
 
+def generate_pawn_moves(board: list[int], pos: int) -> list[Move]:
+    pass
+
+
 piece_to_func = {
     KNIGHT: generate_knight_moves,
     KING: generate_king_moves,
     BISHOP: generate_bishop_moves,
     ROOK: generate_rook_moves,
     QUEEN: generate_queen_moves,
+    PAWN: generate_pawn_moves,
 }
 
 
@@ -90,9 +104,9 @@ def generate_diagonal_moves(board: list[int], pos: int) -> list[Move]:
             if board[pos] * board[to_sq] > 0:
                 break
 
-            # if board[pos] * board[to_sq] < 0:
-            #     moves.append(Move(pos, to_sq))
-            #     break
+            if board[pos] * board[to_sq] < 0:
+                moves.append(Move(pos, to_sq))
+                break
 
             moves.append(Move(pos, to_sq))
 
