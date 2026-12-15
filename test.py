@@ -22,7 +22,7 @@ from movegen import generate_knight_moves, generate_pseudo_legal_moves, generate
 # print(pseudo_legal_moves)
     
     
-curr_position = parse_fen("8/8/8/3QP3/8/2N5/8/8 w - - 1 1")
+curr_position = parse_fen("3q4/8/8/3QP1P1/8/2N5/8/8 b - - 1 1")
 print_board(curr_position.get_board())
 
 print('\n')

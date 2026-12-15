@@ -34,7 +34,7 @@ def generate_rook_moves(board: list[int], pos: int) -> list[Move]:
 def generate_queen_moves(board: list[int], pos: int) -> list[Move]:
     if abs(board[pos]) != QUEEN:
         raise ValueError(f"There is no queen on square: {square_name(pos)!r}")
-    
+
     return generate_sliding_moves(board, pos) + generate_diagonal_moves(board, pos)
 
 
@@ -43,7 +43,7 @@ piece_to_func = {
     KING: generate_king_moves,
     BISHOP: generate_bishop_moves,
     ROOK: generate_rook_moves,
-    QUEEN: generate_queen_moves
+    QUEEN: generate_queen_moves,
 }
 
 
@@ -90,6 +90,10 @@ def generate_diagonal_moves(board: list[int], pos: int) -> list[Move]:
             if board[pos] * board[to_sq] > 0:
                 break
 
+            # if board[pos] * board[to_sq] < 0:
+            #     moves.append(Move(pos, to_sq))
+            #     break
+
             moves.append(Move(pos, to_sq))
 
     return moves
@@ -110,6 +114,10 @@ def generate_sliding_moves(board: list[int], pos: int) -> list[Move]:
 
             to_sq = new_rank * 8 + new_file
             if board[pos] * board[to_sq] > 0:
+                break
+
+            if board[pos] * board[to_sq] < 0:
+                moves.append(Move(pos, to_sq))
                 break
 
             moves.append(Move(pos, to_sq))
