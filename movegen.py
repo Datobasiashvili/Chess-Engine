@@ -8,7 +8,10 @@ from constants import (
     BISHOP,
     ROOK,
     QUEEN,
-    PAWN
+    PAWN,
+    INITIAL_PAWN_RANKS,
+    PROMOTION_RANKS,
+    PROMOTION_PIECES
 )
 
 
@@ -47,8 +50,51 @@ def generate_queen_moves(board: list[int], pos: int) -> list[Move]:
     return generate_sliding_moves(board, pos) + generate_diagonal_moves(board, pos)
 
 
-def generate_pawn_moves(board: list[int], pos: int) -> list[Move]:
-    pass
+def generate_pawn_moves(board: list[int], pos: int, side_to_move: int, en_passant_square: int | None = None) -> list[Move]:
+    if abs(board[pos]) != PAWN:
+        raise ValueError(f"There is no pawn on square: {square_name(pos)!r}")
+
+    pawn_moves = []
+    rank, file = divmod(pos, 8)
+
+    capture_rank = rank + side_to_move
+    capture_files = (-1, 1)
+    
+    for capture_file in capture_files:
+        new_file = file + capture_file
+        if 0 <= capture_rank <= 7 and 0 <= new_file <= 7:
+            capture_sq = capture_rank * 8 + new_file
+            if capture_sq == en_passant_square:
+                pawn_moves.append(Move(pos, capture_sq))
+            if board[pos] * board[capture_sq] < 0:
+                if capture_rank == PROMOTION_RANKS[side_to_move]:
+                    for piece in PROMOTION_PIECES:
+                        pawn_moves.append(Move(pos, capture_sq, piece))
+                else:
+                    pawn_moves.append(Move(pos, capture_sq))
+
+    moves = [side_to_move, side_to_move * 2]
+    # double moves
+    if rank == INITIAL_PAWN_RANKS[side_to_move]:
+        for move in moves:
+            new_rank = rank + move
+            to_sq = new_rank * 8 + file
+            if board[to_sq] != 0:
+                break
+            if 0 <= new_rank <= 7 and 0 <= file <= 7:
+                pawn_moves.append(Move(pos, to_sq))
+    # single move
+    else:
+        new_rank = rank + side_to_move
+        to_sq = new_rank * 8 + file
+        if 0 <= new_rank <= 7 and board[to_sq] == 0:
+            if new_rank == PROMOTION_RANKS[side_to_move]:
+                for piece in PROMOTION_PIECES:
+                    pawn_moves.append(Move(pos, to_sq, piece))
+            else:
+                pawn_moves.append(Move(pos, to_sq))
+            
+    return pawn_moves
 
 
 piece_to_func = {
@@ -61,7 +107,7 @@ piece_to_func = {
 }
 
 
-def generate_pseudo_legal_moves(board: list[int], side_to_move: int) -> list[Move]:
+def generate_pseudo_legal_moves(board: list[int], side_to_move: int, en_passant_square: int | None=None) -> list[Move]:
     moves_for_side = []
     for sq, piece in enumerate(board):
         # emtpy square or enemy's piece
@@ -70,12 +116,16 @@ def generate_pseudo_legal_moves(board: list[int], side_to_move: int) -> list[Mov
         generator = piece_to_func.get(abs(piece))
         if generator is None:
             continue
-        moves_for_side.extend(generator(board, sq))
+        if abs(piece) == PAWN:
+            func = generator(board, sq, side_to_move, en_passant_square)
+        else:
+            func = generator(board, sq)
+        moves_for_side.extend(func)
     return moves_for_side
 
 
 # helper functions
-def generate_step_moves(board: list[int], pos: int, deltas: list[Move]):
+def generate_step_moves(board: list[int], pos: int, deltas: list[tuple[int, int]]):
     rank, file = divmod(pos, 8)
     moves = []
     for move in deltas:

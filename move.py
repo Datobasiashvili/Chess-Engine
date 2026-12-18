@@ -1,6 +1,7 @@
 from board import square_name
 from constants import SYMBOLS
 
+# Move.promotion stores just moves, no colors of promotions
 class Move():
     def __init__(self, from_sq: int, to_sq: int, promotion:int=0):
         self.from_sq = from_sq

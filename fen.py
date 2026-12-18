@@ -33,7 +33,7 @@ def parse_fen(fen: str) -> Position:
     board = _parse_placement(fields[0])
     side_to_move = _parse_side_to_move(fields[1])
     castling_rights = _parse_castling(fields[2])
-    en_passant = _parse_en_passant(fields[3], side_to_move)
+    en_passant_square = _parse_en_passant(fields[3], side_to_move)
     halfmove_clock = _parse_clock(fields[4], "halfmove clock", 0)
     fullmove_number = _parse_clock(fields[5], "fullmove number", 1)
 
@@ -41,7 +41,7 @@ def parse_fen(fen: str) -> Position:
         board,
         side_to_move,
         castling_rights,
-        en_passant,
+        en_passant_square,
         halfmove_clock,
         fullmove_number,
     )
