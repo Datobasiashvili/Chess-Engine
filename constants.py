@@ -77,3 +77,8 @@ VALID_CASTLING_RIGHTS: set[str] = {
 KNIGHT_MOVES = [(2, 1), (1, 2), (-1, 2), (-2, 1), (-2, -1), (-1, -2), (1, -2), (2, -1)]
 
 KING_MOVES = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+
+# directions for sliding pieces (rook, queen) and diagonal moves (bishop, queen)
+DIAGONAL_DIRECTIONS = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+
+SLIDING_DIRECTIONS = [(1, 0), (0, 1), (-1, 0), (0, -1)]

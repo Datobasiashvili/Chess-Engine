@@ -11,7 +11,9 @@ from constants import (
     PAWN,
     INITIAL_PAWN_RANKS,
     PROMOTION_RANKS,
-    PROMOTION_PIECES
+    PROMOTION_PIECES,
+    DIAGONAL_DIRECTIONS,
+    SLIDING_DIRECTIONS
 )
 
 
@@ -141,9 +143,8 @@ def generate_step_moves(board: list[int], pos: int, deltas: list[tuple[int, int]
 def generate_diagonal_moves(board: list[int], pos: int) -> list[Move]:
     rank, file = divmod(pos, 8)
     moves = []
-    directions = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
 
-    for dr, df in directions:
+    for dr, df in DIAGONAL_DIRECTIONS:
         for i in range(1, 8):
             new_rank = rank + dr * i
             new_file = file + df * i
@@ -166,9 +167,8 @@ def generate_diagonal_moves(board: list[int], pos: int) -> list[Move]:
 def generate_sliding_moves(board: list[int], pos: int) -> list[Move]:
     rank, file = divmod(pos, 8)
     moves = []
-    directions = [(1, 0), (0, 1), (-1, 0), (0, -1)]
 
-    for dr, df in directions:
+    for dr, df in SLIDING_DIRECTIONS:
         for i in range(1, 8):
             new_rank = rank + dr * i if dr != 0 else rank
             new_file = file + df * i if df != 0 else file

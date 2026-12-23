@@ -16,7 +16,7 @@ def position_to_fen(position: Position) -> str:
     side = "w" if position.get_side_to_move() == WHITE else "b"
     castling = position.castling_rights or "-"
     en_passant = (
-        square_name(position.en_passant) if position.en_passant is not None else "-"
+        square_name(position.en_passant_square) if position.en_passant_square is not None else "-"
     )
 
     return (
