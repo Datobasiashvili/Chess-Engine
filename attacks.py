@@ -11,8 +11,6 @@ from constants import (
     PAWN
 )
 
-
-# TODO: finish is_square_attacked function, several bugs here and no pawn attacks included.
 def is_square_attacked(board: list[int], square: int, by_side: int) -> bool:
     rank, file = divmod(square, 8)
     
