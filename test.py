@@ -24,7 +24,7 @@ from evaluate import evaluate
 # print(pseudo_legal_moves)
     
     
-curr_position = parse_fen("rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 1")
+curr_position = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
 print_board(curr_position.get_board())
 
 print('\n')
@@ -32,11 +32,6 @@ print('\n')
 # print(position_to_fen(curr_position))
 
 
-print(is_square_attacked(
-    curr_position.get_board(),
-    square_index("e5"),
-    1
-))
 
 print(evaluate(curr_position.get_board()))
 

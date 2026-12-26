@@ -1,32 +1,29 @@
-from constants import PIECE_VALUES, WHITE_KNIGHT, BLACK_KNIGHT
+from constants import PIECE_VALUES, PIECE_WEIGHTS, MG_TABLE, EG_TABLE
 
-knight_square_table = [
-        -50,-40,-30,-30,-30,-30,-40,-50,
-        -40,-20,  0,  0,  0,  0,-20,-40,
-        -30,  0, 10, 15, 15, 10,  0,-30,
-        -30,  5, 15, 20, 20, 15,  5,-30,
-        -30,  0, 15, 20, 20, 15,  0,-30,
-        -30,  5, 10, 15, 15, 10,  5,-30,
-        -40,-20,  0,  5,  5,  0,-20,-40,
-        -50,-40,-30,-30,-30,-30,-40,-50,
-    ]   
-
-# TODO: finish this evaluate function, and copy piece-square tables from chessprogramming.com
-# https://chessprogramming.org/Simplified_Evaluation_Function
 def evaluate(board: list[int]) -> int:
     score = 0
-    for i in range(len(board)):
-        piece = board[i]
-        if piece != 0:
-            score += PIECE_VALUES[piece]
-            
+    mg_score = 0
+    eg_score = 0
+    phase = 0
+    for i, piece in enumerate(board):
+        if piece == 0:
+            continue
+        
+        phase += PIECE_WEIGHTS.get(abs(piece), 0)
+        score += PIECE_VALUES[piece]
+        
+        mg_pst = MG_TABLE[abs(piece)]
+        eg_pst = EG_TABLE[abs(piece)]
+
         # i ^ 56 is same as (7 - rank) * 8 + file
         # i ^ 56 flips the board.
-        if piece == WHITE_KNIGHT:
-            score += knight_square_table[i ^ 56]
-            
-        if piece == BLACK_KNIGHT:
-            score -= knight_square_table[i]
-        
-    return score
-    
+        if piece > 0:
+            mg_score += mg_pst[i ^ 56]
+            eg_score += eg_pst[i ^ 56]
+        else:
+            mg_score -= mg_pst[i]
+            eg_score -= eg_pst[i]
+
+    phase = min(phase, 24)
+    tapered = int((mg_score * phase + eg_score * (24 - phase)) / 24)
+    return score + tapered
