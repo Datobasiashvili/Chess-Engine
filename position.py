@@ -1,5 +1,5 @@
 from move import Move
-from constants import EMPTY, BLACK, PAWN
+from constants import EMPTY, BLACK, PAWN, KING
 from typing import NamedTuple
 
 class Undo(NamedTuple):
@@ -9,7 +9,16 @@ class Undo(NamedTuple):
     en_passant_square: int | None
     halfmove_clock: int
 
-# TODO: finish make_move method and unmake_move method
+# TODO: 
+# finish castling rook, when king moves 2 files, rook should move too.
+# and adjust the castling rights for make_move
+# add unmake_move which should:
+# 1. pop the last Undo from history.
+# 2. flip side_to_move back
+# 3. take the piece from to_sq and get back it to from_sq, adjust the promotion as well.
+# 4. if it was caslting, move the rook back.
+# 5. restore castling rights
+# 6. if it was en-passant, move it back.
 class Position:
     def __init__(
         self,
@@ -55,7 +64,24 @@ class Position:
 
         
         if en_passant:
-            board[move.from_sq + 9 * self.side_to_move] = board[move.from_sq]
+            board[move.to_sq - 8 * self.side_to_move] = EMPTY
+            
+        # move that created en-passant for the opponent:
+        if abs(piece) == PAWN and abs(move.to_sq - move.from_sq) == 16:
+            self.en_passant_square = (move.from_sq + move.to_sq) // 2
+        else:
+            self.en_passant_square = None
+            
+        if abs(piece) == PAWN:
+            self.halfmove_clock = 0
+            
+        if board[move.to_sq] != 0 and board[move.from_sq] != 0:
+            self.halfmove_clock = 0 
+            
+        # castling moves:
+        if piece == KING and abs(move.to_sq - move.from_sq) == 2:
+            pass
+            
         
         board[move.from_sq] = EMPTY
         

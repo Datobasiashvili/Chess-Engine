@@ -41,6 +41,13 @@ BLACK_KING = -6
 
 BACK_RANK = [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK]
 
+UCI_PROMOTIONS = {
+    "q": WHITE_QUEEN,
+    "r": WHITE_ROOK,
+    "b": WHITE_BISHOP,
+    "n": WHITE_KNIGHT,
+}
+
 SYMBOLS = {
     WHITE_PAWN: "P",
     WHITE_KNIGHT: "N",
@@ -57,6 +64,11 @@ SYMBOLS = {
     EMPTY: "."
 }
 
+LETTER_TO_PIECE = {}
+
+for key, value in SYMBOLS.items():
+    LETTER_TO_PIECE[value] = key
+
 PIECE_VALUES = {
     WHITE_PAWN: 100,
     WHITE_KNIGHT: 320,
@@ -72,13 +84,6 @@ PIECE_VALUES = {
     BLACK_KING: 0
 }
 
-
-LETTER_TO_PIECE = {}
-
-for key, value in SYMBOLS.items():
-    LETTER_TO_PIECE[value] = key
-
-
 # validator constants
 VALID_CASTLING_RIGHTS: set[str] = {
     "KQkq", "KQk", "KQq", "KQ",
@@ -87,6 +92,8 @@ VALID_CASTLING_RIGHTS: set[str] = {
     "kq", "k", "q", "-",
 }
 
+
+CASTLING_SQUARES = {0: "Q", 4: "KQ", 7: "K", 56: "q", 60: "kq", 63: "k"}
 
 
 # legal moves
@@ -264,3 +271,4 @@ PIECE_WEIGHTS = {
     ROOK: 2,
     QUEEN: 4
 }
+

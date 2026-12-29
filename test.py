@@ -24,16 +24,15 @@ from evaluate import evaluate
 # print(pseudo_legal_moves)
     
     
-curr_position = parse_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+curr_position = parse_fen("rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
 print_board(curr_position.get_board())
 
 print('\n')
 
 # print(position_to_fen(curr_position))
 
-
-
 print(evaluate(curr_position.get_board()))
+
 
 # print(generate_pseudo_legal_moves(
 #     curr_position.get_board(),
