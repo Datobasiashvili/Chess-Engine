@@ -1,5 +1,7 @@
 from move import Move
+from position import Position
 from board import square_name
+from attacks import is_square_attacked
 from constants import (
     KNIGHT,
     KNIGHT_MOVES,
@@ -13,7 +15,7 @@ from constants import (
     PROMOTION_RANKS,
     PROMOTION_PIECES,
     DIAGONAL_DIRECTIONS,
-    SLIDING_DIRECTIONS
+    SLIDING_DIRECTIONS,
 )
 
 
@@ -52,7 +54,9 @@ def generate_queen_moves(board: list[int], pos: int) -> list[Move]:
     return generate_sliding_moves(board, pos) + generate_diagonal_moves(board, pos)
 
 
-def generate_pawn_moves(board: list[int], pos: int, side_to_move: int, en_passant_square: int | None = None) -> list[Move]:
+def generate_pawn_moves(
+    board: list[int], pos: int, side_to_move: int, en_passant_square: int | None = None
+) -> list[Move]:
     if abs(board[pos]) != PAWN:
         raise ValueError(f"There is no pawn on square: {square_name(pos)!r}")
 
@@ -61,7 +65,7 @@ def generate_pawn_moves(board: list[int], pos: int, side_to_move: int, en_passan
 
     capture_rank = rank + side_to_move
     capture_files = (-1, 1)
-    
+
     for capture_file in capture_files:
         new_file = file + capture_file
         if 0 <= capture_rank <= 7 and 0 <= new_file <= 7:
@@ -95,7 +99,7 @@ def generate_pawn_moves(board: list[int], pos: int, side_to_move: int, en_passan
                     pawn_moves.append(Move(pos, to_sq, piece))
             else:
                 pawn_moves.append(Move(pos, to_sq))
-            
+
     return pawn_moves
 
 
@@ -109,7 +113,9 @@ piece_to_func = {
 }
 
 
-def generate_pseudo_legal_moves(board: list[int], side_to_move: int, en_passant_square: int | None=None) -> list[Move]:
+def generate_pseudo_legal_moves(
+    board: list[int], side_to_move: int, en_passant_square: int | None = None
+) -> list[Move]:
     moves_for_side = []
     for sq, piece in enumerate(board):
         # emtpy square or enemy's piece
@@ -124,6 +130,26 @@ def generate_pseudo_legal_moves(board: list[int], side_to_move: int, en_passant_
             func = generator(board, sq)
         moves_for_side.extend(func)
     return moves_for_side
+
+
+# TODO: make generate_castling_moves(position) function and add them to legal_moves list, cause now generate_legal_moves does not generate any castling moves.
+def generate_legal_moves(position: Position) -> list[Move]:
+    side = position.side_to_move
+    en_passant_sq = position.en_passant_square
+    pseudo_moves = generate_pseudo_legal_moves(
+        position.get_board(), side, en_passant_sq
+    )
+    
+    legal_moves = []
+    for move in pseudo_moves:
+        position.make_move(move)
+        king_sq = position.board.index(KING * side)
+        
+        if not is_square_attacked(position.board, king_sq, -side):
+            legal_moves.append(move)
+            
+        position.unmake_move()
+    return legal_moves
 
 
 # helper functions

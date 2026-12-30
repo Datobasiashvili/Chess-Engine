@@ -1,6 +1,7 @@
 from move import Move
-from constants import EMPTY, BLACK, PAWN, KING
+from constants import EMPTY, BLACK, PAWN, KING, CASTLING_SQUARES
 from typing import NamedTuple
+
 
 class Undo(NamedTuple):
     move: Move
@@ -8,17 +9,15 @@ class Undo(NamedTuple):
     castling_rights: str
     en_passant_square: int | None
     halfmove_clock: int
+    
+    
+def castling_rook_squares(king_from: int, king_to: int) -> tuple[int, int]:
+    """Return (rook_from, rook_to) for a castling move."""
+    if king_to > king_from:                      # kingside
+        return king_from + 3, king_from + 1
+    return king_from - 4, king_from - 1  
 
-# TODO: 
-# finish castling rook, when king moves 2 files, rook should move too.
-# and adjust the castling rights for make_move
-# add unmake_move which should:
-# 1. pop the last Undo from history.
-# 2. flip side_to_move back
-# 3. take the piece from to_sq and get back it to from_sq, adjust the promotion as well.
-# 4. if it was caslting, move the rook back.
-# 5. restore castling rights
-# 6. if it was en-passant, move it back.
+
 class Position:
     def __init__(
         self,
@@ -42,53 +41,83 @@ class Position:
 
     def get_side_to_move(self):
         return self.side_to_move
-    
-    
+
     def make_move(self, move: Move):
         board = self.board
+        side = self.side_to_move
         piece = board[move.from_sq]
-        prev_castling = self.castling_rights
-        prev_en_passant_square = self.en_passant_square
-        prev_halfmove = self.halfmove_clock
-        capture = board[move.to_sq]
-        
-        en_passant = (abs(piece) == PAWN and move.to_sq == prev_en_passant_square)
-        
-        if self.side_to_move == BLACK:
-            self.fullmove_number += 1
+        captured = board[move.to_sq]
 
-        if move.promotion:
-            board[move.to_sq] = move.promotion * self.side_to_move
-        else:
-            board[move.to_sq] = board[move.from_sq]
+        self.history.append(
+            Undo(
+                move,
+                captured,
+                self.castling_rights,
+                self.en_passant_square,
+                self.halfmove_clock,
+            )
+        )
 
-        
-        if en_passant:
-            board[move.to_sq - 8 * self.side_to_move] = EMPTY
-            
-        # move that created en-passant for the opponent:
-        if abs(piece) == PAWN and abs(move.to_sq - move.from_sq) == 16:
+        is_pawn = abs(piece) == PAWN
+
+        board[move.to_sq] = move.promotion * side if move.promotion else piece
+        board[move.from_sq] = EMPTY
+
+    
+        if is_pawn and move.to_sq == self.en_passant_square:
+            board[move.to_sq - 8 * side] = EMPTY
+
+        if abs(piece) == KING and abs(move.to_sq - move.from_sq) == 2:
+            rook_from, rook_to = castling_rook_squares(move.from_sq, move.to_sq)
+            board[rook_to] = board[rook_from]
+            board[rook_from] = EMPTY
+
+        # castling rights: checking both squares covers king moves,
+        # rook moves, and a rook being captured
+        lost = CASTLING_SQUARES.get(move.from_sq, "") + CASTLING_SQUARES.get(
+            move.to_sq, ""
+        )
+        rights = "".join(c for c in self.castling_rights if c not in lost)
+        self.castling_rights = rights or "-"
+
+        # new en passant square
+        if is_pawn and abs(move.to_sq - move.from_sq) == 16:
             self.en_passant_square = (move.from_sq + move.to_sq) // 2
         else:
             self.en_passant_square = None
-            
-        if abs(piece) == PAWN:
+
+        if is_pawn or captured != EMPTY:
             self.halfmove_clock = 0
-            
-        if board[move.to_sq] != 0 and board[move.from_sq] != 0:
-            self.halfmove_clock = 0 
-            
-        # castling moves:
-        if piece == KING and abs(move.to_sq - move.from_sq) == 2:
-            pass
-            
-        
-        board[move.from_sq] = EMPTY
-        
-        self.history.append(
-            Undo(move, capture, prev_castling, prev_en_passant_square,  prev_halfmove)
-        )
-        
+        else:
+            self.halfmove_clock += 1
+
+        if side == BLACK:
+            self.fullmove_number += 1
+
+        self.side_to_move = -side
+
+    def unmake_move(self):
+        undo = self.history.pop()
+        move = undo.move
+        board = self.board
+
         self.side_to_move = -self.side_to_move
-                
+        side = self.side_to_move 
         
+        self.castling_rights = undo.castling_rights
+        self.en_passant_square = undo.en_passant_square
+        self.halfmove_clock = undo.halfmove_clock
+        if side == BLACK:
+            self.fullmove_number -= 1
+
+        piece = PAWN * side if move.promotion else board[move.to_sq]
+        board[move.from_sq] = piece
+        board[move.to_sq] = undo.captured
+
+        if abs(piece) == PAWN and move.to_sq == undo.en_passant_square:
+            board[move.to_sq - 8 * side] = PAWN * -side
+
+        if abs(piece) == KING and abs(move.to_sq - move.from_sq) == 2:
+            rook_from, rook_to = castling_rook_squares(move.from_sq, move.to_sq)
+            board[rook_from] = board[rook_to]
+            board[rook_to] = EMPTY

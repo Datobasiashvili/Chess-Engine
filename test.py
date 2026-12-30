@@ -2,7 +2,8 @@ from board import print_board, square_index, square_name, starting_board
 
 from fen import parse_fen, position_to_fen, _to_placement, _parse_placement
 from move import Move
-from movegen import generate_knight_moves, generate_pseudo_legal_moves, generate_bishop_moves, generate_sliding_moves, generate_queen_moves, generate_pawn_moves
+from movegen import generate_knight_moves, generate_pseudo_legal_moves, generate_bishop_moves, generate_sliding_moves, generate_queen_moves, generate_pawn_moves, generate_legal_moves
+from perft import perft
 
 from attacks import is_square_attacked
 from evaluate import evaluate
@@ -31,8 +32,11 @@ print('\n')
 
 # print(position_to_fen(curr_position))
 
-print(evaluate(curr_position.get_board()))
+# print(evaluate(curr_position.get_board()))
 
+print(generate_legal_moves(curr_position))
+
+print(perft(curr_position, 2))
 
 # print(generate_pseudo_legal_moves(
 #     curr_position.get_board(),
